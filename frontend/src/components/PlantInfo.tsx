@@ -4,9 +4,10 @@ type PlantInfoCardProps = {
   name: string;
   probability: number;
   img:any; 
+  isInvasiv: boolean ;
 };
 
-export const PlantInfoCard: React.FC<PlantInfoCardProps> = ({ name, probability, img }) => {
+export const PlantInfoCard: React.FC<PlantInfoCardProps> = ({ name, probability, img , isInvasiv}) => {
   console.log(img);
   return (
     <div style={styles.card}>
@@ -14,6 +15,7 @@ export const PlantInfoCard: React.FC<PlantInfoCardProps> = ({ name, probability,
       <div style={styles.content}>
         <h2 style={styles.name}>{name}</h2>
         <p style={styles.probability}>Probability: {(probability * 100).toFixed(2)}%</p>
+        <p>isInvasiv: {isInvasiv}</p>
       </div>
     </div>
   );
