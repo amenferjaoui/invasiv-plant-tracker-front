@@ -1,9 +1,49 @@
-import { FC } from "react";
+import React from "react";
 
-interface plantInfoProps {
+type PlantInfoCardProps = {
   name: string;
-}
+  probability: number;
+  img:any; 
+};
 
-export const PlantInfo: FC<plantInfoProps> = ({ name }) => {
-  return <div>{name}</div>;
+export const PlantInfoCard: React.FC<PlantInfoCardProps> = ({ name, probability, img }) => {
+  console.log(img);
+  return (
+    <div style={styles.card}>
+      <img src= {img} style={styles.image} />
+      <div style={styles.content}>
+        <h2 style={styles.name}>{name}</h2>
+        <p style={styles.probability}>Probability: {(probability * 100).toFixed(2)}%</p>
+      </div>
+    </div>
+  );
+};
+
+const styles = {
+  card: {
+    display: "flex",
+    flexDirection: "column" as "column",
+    border: "1px solid #ddd",
+    borderRadius: "8px",
+    width: "18em",
+    height: "18em",
+    boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
+    overflow: "hidden",
+    fontFamily: "Arial, sans-serif",
+  },
+  image: {
+    height: "8em",
+    objectFit: "cover" as "cover",
+  },
+  content: {
+    padding: "16px",
+  },
+  name: {
+    fontSize: "1.5rem",
+    margin: "0 0 8px 0",
+  },
+  probability: {
+    fontSize: "1rem",
+    color: "#555",
+  },
 };

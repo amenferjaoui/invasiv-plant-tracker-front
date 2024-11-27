@@ -1,10 +1,22 @@
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import { sendImageWithLocation } from "../logic/process_img";
-import { PlantInfo } from "./PlantInfo";
+import { useEffect, useState } from "react";
+import { PlantIdResponse } from "../types/fetchedInfosType";
+import { PlantInfoCard } from "./PlantInfo";
 
 export const Map = () => {
-  const imageInfo =  sendImageWithLocation();
-  console.log(imageInfo);
+  const [fetchedInfos, setFetchedInfos] = useState<PlantIdResponse>();
+  console.log(fetchedInfos?.imgUrl)
+
+  const getFetchedDate = async () => {
+    const imageInfo = await sendImageWithLocation();
+    setFetchedInfos(imageInfo);
+  };
+
+  useEffect(() => {
+    getFetchedDate();
+  }, []);
+
   return (
     <>
       <MapContainer
@@ -22,8 +34,25 @@ export const Map = () => {
             A pretty CSS3 popup. <br /> Easily customizable.
           </Popup>
         </Marker>
+        {!fetchedInfos ? null : (
+          <Marker
+            position={[
+              Number(fetchedInfos?.latitude),
+              Number(fetchedInfos?.longitude),
+            ]}
+          >
+            <Popup>
+              <PlantInfoCard
+                name={fetchedInfos.name}
+                probability={
+                  fetchedInfos.probabilty
+                }
+                img={fetchedInfos.imgUrl}
+              ></PlantInfoCard>
+            </Popup>
+          </Marker>
+        )}
       </MapContainer>
-      <PlantInfo name= {"plant"} ></PlantInfo>
     </>
   );
 };

@@ -15,35 +15,38 @@ function getImageBase64(img: HTMLImageElement): Promise<string> {
   });
 }
 
-export  function sendImageWithLocation() {
+export async function getInvasivImagesInfos(): Promise<any> {
   const latitude = 40.7128;
   const longitude = -74.006;
 
   try {
     const img = new Image();
     img.src = testImage;
-    img.onload = async () => {
-      const imageBase64 = await getImageBase64(img);
 
-      const response = await fetch("http://localhost:3000/process-image", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          image: imageBase64,
-          latitude: latitude,
-          longitude: longitude,
-        }),
-      });
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = (error) =>
+        reject(new Error("Error loading image: " + error));
+    });
 
-      const result = await response.json();
-      console.log(result); 
-    };
-    img.onerror = (error) => {
-      console.error("Error loading image:", error);
-    };
+    const imageBase64 = await getImageBase64(img);
+
+    const response = await fetch("http://localhost:3000/process-image", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        image: imageBase64,
+        latitude: latitude,
+        longitude: longitude,
+      }),
+    });
+
+    const result = await response.json();
+    return { ...result, img: img.src };
   } catch (error) {
     console.error("Error:", error);
+    throw error;
   }
 }
