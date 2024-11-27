@@ -14,21 +14,21 @@ export const PlantInfoCard: React.FC<PlantInfoCardProps> = ({
   img,
   isInvasiv,
 }) => {
+
   return (
     <div className={styles.plantCard}>
       <img src={img} className={styles.plantImage} alt={name} />
       <div className={styles.plantContent}>
         <h2 className={styles.plantName}>{name}</h2>
-        <p className={styles.plantProbability}>
-          Probability: {(probability * 100).toFixed(1)}%
-          <div className={styles.probabilityBar}>
-            <div
-              className={styles.probabilityFill}
-              style={{ width: `${probability * 100}%` }}
-            />
-          </div>
-          <p>isInvasiv: {isInvasiv}</p>
-        </p>
+        <p className={styles.plantProbability}></p>
+        Probability: {(probability * 100).toFixed(1)}%
+        <div className={styles.probabilityBar}>
+          <div
+            className={styles.probabilityFill}
+            style={{ width: `${probability * 100}%` }}
+          />
+        </div>
+        <p>isInvasiv: {isInvasiv? "yes": "No"}</p>
       </div>
     </div>
   );

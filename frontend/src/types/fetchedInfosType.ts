@@ -6,3 +6,14 @@ export type PlantIdResponse = {
   latitude: number;
   longitude: number;
 };
+
+
+export type  ProcessedImage = {
+  name: string;
+  probability: number;
+  isInvasiv: boolean;
+  imgUrl: string;
+  latitude: number;
+  longitude: number;
+};
+
