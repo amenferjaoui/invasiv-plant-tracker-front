@@ -1,7 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
-import { BasicModal } from "./Modal";
 import { PlantInfoCard } from "./PlantInfo";
-import { PlantIdResponse } from "../types/fetchedInfosType";
+import { ProcessedImage } from "../types/fetchedInfosType";
 import styles from "./map.module.css";
 
 export const CameraCapture: React.FC = () => {
@@ -10,10 +9,27 @@ export const CameraCapture: React.FC = () => {
   const imgRef = useRef<HTMLImageElement | null>(null);
 
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [plantInfo, setPlantInfo] = useState<PlantIdResponse>();
+  let imageUrl1 = "";
+  const [plantInfo, setPlantInfo] = useState<ProcessedImage>();
+  const [coords, setCoords] = useState({ longitude: 0, latitude: 0 });
 
-  const plantInfoFetch = async () => {
-    const imageBase64 = imageUrl?.split(",")[1];
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(setPosition);
+    }
+  }, []);
+
+  function setPosition(position: GeolocationPosition) {
+    setCoords({
+      longitude: position.coords.longitude,
+      latitude: position.coords.latitude,
+    });
+  }
+
+  const plantInfoFetch = async (longitude: number, latitude: number) => {
+    const imageBase64 = imageUrl1?.split(",")[1];
+
+    console.log(imageBase64);
 
     const response = await fetch(
       "https://x3r3cf19-3000.euw.devtunnels.ms/process-image",
@@ -24,8 +40,8 @@ export const CameraCapture: React.FC = () => {
         },
         body: JSON.stringify({
           image: imageBase64,
-          latitude: 46.316584,
-          longitude: 108.750945,
+          latitude: latitude,
+          longitude: longitude,
         }),
       }
     );
@@ -65,11 +81,16 @@ export const CameraCapture: React.FC = () => {
     const context = canvas?.getContext("2d");
     const video = videoRef.current;
 
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(setPosition);
+    }
+
     if (canvas && context && video) {
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
       const dataUrl = canvas.toDataURL("image/png");
+      imageUrl1 = dataUrl;
       setImageUrl(dataUrl);
-      plantInfoFetch();
+      plantInfoFetch(coords.longitude, coords.latitude);
     }
   };
 
@@ -86,7 +107,7 @@ export const CameraCapture: React.FC = () => {
         ></video>
       </div>
 
-      <button 
+      <button
         className={styles.captureButton}
         onClick={captureImage}
         aria-label="Take photo"
@@ -104,12 +125,14 @@ export const CameraCapture: React.FC = () => {
         </div>
       )}
 
-      <PlantInfoCard
-        isInvasiv = {Boolean(plantInfo?.is_invasive)}
-        name={String(plantInfo?.name)}
-        probability={Number(plantInfo?.probability)}
-        img={String(plantInfo?.img_url)}
-      ></PlantInfoCard>
+      {plantInfo && (
+        <PlantInfoCard
+          isInvasiv={Boolean(plantInfo?.isInvasiv)}
+          name={String(plantInfo?.name)}
+          probability={Number(plantInfo?.probability)}
+          img={String(plantInfo?.imgUrl)}
+        ></PlantInfoCard>
+      )}
 
       <canvas
         ref={canvasRef}
