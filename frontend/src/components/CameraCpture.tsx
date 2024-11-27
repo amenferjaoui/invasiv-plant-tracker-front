@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from "react";
 import { BasicModal } from "./Modal";
 import { PlantInfoCard } from "./PlantInfo";
 import { PlantIdResponse } from "../types/fetchedInfosType";
+import styles from "./map.module.css";
 
 export const CameraCapture: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -9,29 +10,10 @@ export const CameraCapture: React.FC = () => {
   const imgRef = useRef<HTMLImageElement | null>(null);
 
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-
   const [plantInfo, setPlantInfo] = useState<PlantIdResponse>();
-
-  console.log(plantInfo);
 
   const plantInfoFetch = async () => {
     const imageBase64 = imageUrl?.split(",")[1];
-
-    //   const response = await fetch("http://localhost:3000/process-image", {
-    //     method: "POST",
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //     },
-
-    //     body: JSON.stringify({
-    //       image: imageBase64,
-    //       latitude: 46.316584,
-    //       longitude: 108.750945,
-    //     }),
-    //   });
-
-    //   setPlantInfo(await response.json());
-    // };
 
     const response = await fetch(
       "https://x3r3cf19-3000.euw.devtunnels.ms/process-image",
@@ -40,7 +22,6 @@ export const CameraCapture: React.FC = () => {
         headers: {
           "Content-Type": "application/json",
         },
-
         body: JSON.stringify({
           image: imageBase64,
           latitude: 46.316584,
@@ -64,7 +45,7 @@ export const CameraCapture: React.FC = () => {
           videoRef.current.srcObject = stream;
         }
       } catch (error) {
-        console.error("Fehler beim Zugriff auf die Kamera:", error);
+        console.error("Error accessing camera:", error);
       }
     };
 
@@ -88,42 +69,48 @@ export const CameraCapture: React.FC = () => {
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
       const dataUrl = canvas.toDataURL("image/png");
       setImageUrl(dataUrl);
+      plantInfoFetch();
     }
-
-    plantInfoFetch();
   };
 
   return (
-    <div>
-      <h1>Foto mit der Kamera aufnehmen</h1>
+    <div className={styles.cameraContainer}>
+      <h1 className={styles.title}>Capture Plant Photo</h1>
 
-      <video
-        ref={videoRef}
-        width="640"
-        height="480"
-        autoPlay
-        playsInline
-      ></video>
+      <div className={styles.videoContainer}>
+        <video
+          ref={videoRef}
+          className={styles.video}
+          autoPlay
+          playsInline
+        ></video>
+      </div>
 
-      <button onClick={captureImage}>Foto aufnehmen</button>
+      <button 
+        className={styles.captureButton}
+        onClick={captureImage}
+        aria-label="Take photo"
+      />
 
       {imageUrl && (
-        <div>
-          <h2>Aufgenommenes Foto</h2>
+        <div className={styles.capturedImageContainer}>
+          <h2 className={styles.capturedTitle}>Captured Photo</h2>
           <img
             ref={imgRef}
             src={imageUrl}
-            alt="Aufgenommenes Foto"
-            width="300"
+            alt="Captured plant"
+            className={styles.capturedImage}
           />
         </div>
       )}
 
-      <PlantInfoCard
-        name={String(plantInfo?.name)}
-        probability={Number(plantInfo?.probabilty)}
-        img={String(plantInfo?.imgUrl)}
-      ></PlantInfoCard>
+      {plantInfo && (
+        <PlantInfoCard
+          name={String(plantInfo?.name)}
+          probability={Number(plantInfo?.probabilty)}
+          img={String(plantInfo?.imgUrl)}
+        />
+      )}
 
       <canvas
         ref={canvasRef}

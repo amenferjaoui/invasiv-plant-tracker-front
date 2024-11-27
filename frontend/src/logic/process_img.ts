@@ -15,7 +15,7 @@ function getImageBase64(img: HTMLImageElement): Promise<string> {
   });
 }
 
-export async function getInvasivImagesInfos(): Promise<any> {
+export async function sendImageWithLocation(): Promise<any> {
   const latitude = 40.7128;
   const longitude = -74.006;
 
