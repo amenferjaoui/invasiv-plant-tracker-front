@@ -104,13 +104,12 @@ export const CameraCapture: React.FC = () => {
         </div>
       )}
 
-      {plantInfo && (
-        <PlantInfoCard
-          name={String(plantInfo?.name)}
-          probability={Number(plantInfo?.probabilty)}
-          img={String(plantInfo?.imgUrl)}
-        />
-      )}
+      <PlantInfoCard
+        isInvasiv = {Boolean(plantInfo?.is_invasive)}
+        name={String(plantInfo?.name)}
+        probability={Number(plantInfo?.probability)}
+        img={String(plantInfo?.img_url)}
+      ></PlantInfoCard>
 
       <canvas
         ref={canvasRef}

@@ -1,8 +1,8 @@
 export type PlantIdResponse = {
   name: string;
-  probabilty: number;
-  isIvasiv: boolean;
-  imgUrl: string;
+  probability: number;
+  is_invasive: boolean;
+  img_url: string;
   latitude: number;
   longitude: number;
 };

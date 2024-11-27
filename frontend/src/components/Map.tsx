@@ -1,15 +1,16 @@
-import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
-import { sendImageWithLocation } from "../logic/process_img";
+import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import { getInvaisvImg } from "../logic/process_img";
 import { useEffect, useState } from "react";
 import { PlantIdResponse } from "../types/fetchedInfosType";
 import { PlantInfoCard } from "./PlantInfo";
 import styles from "./map.module.css";
 
 export const Map = () => {
-  const [fetchedInfos, setFetchedInfos] = useState<PlantIdResponse>();
+  const [fetchedInfos, setFetchedInfos] = useState<PlantIdResponse[]>([]);
 
   const getFetchedDate = async () => {
-    const imageInfo = await sendImageWithLocation();
+    const imageInfo = await getInvaisvImg();
+    console.log(imageInfo);
     setFetchedInfos(imageInfo);
   };
 
@@ -34,22 +35,23 @@ export const Map = () => {
             A pretty CSS3 popup. <br /> Easily customizable.
           </Popup>
         </Marker>
-        {fetchedInfos && (
-          <Marker
-            position={[
-              Number(fetchedInfos.latitude),
-              Number(fetchedInfos.longitude),
-            ]}
-          >
-            <Popup>
-              <PlantInfoCard
-                name={fetchedInfos.name}
-                probability={fetchedInfos.probabilty}
-                img={fetchedInfos.imgUrl}
-              />
-            </Popup>
-          </Marker>
-        )}
+        {fetchedInfos.map((item, index) => {
+          return (
+            <Marker
+              position={[Number(item.latitude), Number(item.longitude)]}
+              key={index}
+            >
+              <Popup>
+                <PlantInfoCard
+                  isInvasiv={Boolean(item.is_invasive)}
+                  name={item.name}
+                  probability={item.probability}
+                  img={item.img_url}
+                ></PlantInfoCard>
+              </Popup>
+            </Marker>
+          );
+        })}
       </MapContainer>
     </div>
   );
