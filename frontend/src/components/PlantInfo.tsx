@@ -1,49 +1,28 @@
 import React from "react";
+import styles from "./map.module.css";
 
 type PlantInfoCardProps = {
   name: string;
   probability: number;
-  img:any; 
+  img: any;
 };
 
 export const PlantInfoCard: React.FC<PlantInfoCardProps> = ({ name, probability, img }) => {
-  console.log(img);
   return (
-    <div style={styles.card}>
-      <img src= {img} style={styles.image} />
-      <div style={styles.content}>
-        <h2 style={styles.name}>{name}</h2>
-        <p style={styles.probability}>Probability: {(probability * 100).toFixed(2)}%</p>
+    <div className={styles.plantCard}>
+      <img src={img} className={styles.plantImage} alt={name} />
+      <div className={styles.plantContent}>
+        <h2 className={styles.plantName}>{name}</h2>
+        <p className={styles.plantProbability}>
+          Probability: {(probability * 100).toFixed(1)}%
+          <div className={styles.probabilityBar}>
+            <div 
+              className={styles.probabilityFill} 
+              style={{ width: `${probability * 100}%` }}
+            />
+          </div>
+        </p>
       </div>
     </div>
   );
-};
-
-const styles = {
-  card: {
-    display: "flex",
-    flexDirection: "column" as "column",
-    border: "1px solid #ddd",
-    borderRadius: "8px",
-    width: "18em",
-    height: "18em",
-    boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-    overflow: "hidden",
-    fontFamily: "Arial, sans-serif",
-  },
-  image: {
-    height: "8em",
-    objectFit: "cover" as "cover",
-  },
-  content: {
-    padding: "16px",
-  },
-  name: {
-    fontSize: "1.5rem",
-    margin: "0 0 8px 0",
-  },
-  probability: {
-    fontSize: "1rem",
-    color: "#555",
-  },
 };
