@@ -3,6 +3,7 @@ import { getInvaisvImg } from "../logic/process_img";
 import { useEffect, useState } from "react";
 import { PlantIdResponse } from "../types/fetchedInfosType";
 import { PlantInfoCard } from "./PlantInfo";
+import styles from "./map.module.css";
 
 export const Map = () => {
   const [fetchedInfos, setFetchedInfos] = useState<PlantIdResponse[]>([]);
@@ -18,12 +19,12 @@ export const Map = () => {
   }, []);
 
   return (
-    <>
+    <div className={styles.mapWrapper}>
       <MapContainer
         center={[51.505, -0.09]}
         zoom={13}
         scrollWheelZoom={true}
-        style={{ height: "50vh", width: "50vw" }}
+        className={styles.map}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -52,6 +53,6 @@ export const Map = () => {
           );
         })}
       </MapContainer>
-    </>
+    </div>
   );
 };
