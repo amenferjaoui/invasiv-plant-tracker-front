@@ -24,7 +24,13 @@ export const Map = () => {
         center={[51.505, -0.09]}
         zoom={13}
         scrollWheelZoom={true}
+        touchZoom={true}
+        dragging={true}
+        doubleClickZoom={true}
+        zoomControl={true}
         className={styles.map}
+        minZoom={3}
+        maxZoom={18}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -47,7 +53,7 @@ export const Map = () => {
                   name={item.name}
                   probability={item.probability}
                   img={item.img_url}
-                ></PlantInfoCard>
+                />
               </Popup>
             </Marker>
           );
