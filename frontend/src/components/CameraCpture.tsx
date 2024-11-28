@@ -32,7 +32,7 @@ export const CameraCapture: React.FC = () => {
     console.log(imageBase64);
 
     const response = await fetch(
-      "https://x3r3cf19-3000.euw.devtunnels.ms/process-image",
+      "http://localhost:3000/process-image",
       {
         method: "POST",
         headers: {
