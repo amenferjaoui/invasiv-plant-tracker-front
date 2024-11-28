@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import { PlantInfoCard } from "./PlantInfo";
-import { ProcessedImage } from "../types/fetchedInfosType";
+import { PlantMatchesView } from "./PlantMatchesView";
+import { ProcessedImage, PlantMatch } from "../types/fetchedInfosType";
 import styles from "./map.module.css";
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
@@ -8,12 +9,9 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 interface ApiResponse {
   status: 'identified' | 'unidentified' | 'error';
   message?: string;
-  name?: string;
-  probability?: number;
-  isInvasiv?: boolean;
+  results?: PlantMatch[];
   latitude?: number;
   longitude?: number;
-  imgUrl?: string;
 }
 
 export const CameraCapture: React.FC = () => {
@@ -23,6 +21,8 @@ export const CameraCapture: React.FC = () => {
 
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [plantInfo, setPlantInfo] = useState<ProcessedImage>();
+  const [plantMatches, setPlantMatches] = useState<PlantMatch[]>([]);
+  const [showMatches, setShowMatches] = useState(false);
   const [coords, setCoords] = useState<{ longitude: number | null; latitude: number | null }>({
     longitude: null,
     latitude: null
@@ -30,6 +30,30 @@ export const CameraCapture: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isGettingLocation, setIsGettingLocation] = useState(true);
+
+  const initializeCamera = async () => {
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const constraint = isMobile
+      ? { video: { facingMode: { exact: "environment" } } }
+      : { video: true };
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia(constraint);
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+    } catch (error) {
+      console.error("Error accessing camera:", error);
+      setError("Impossible d'accéder à la caméra");
+    }
+  };
+
+  const handleBack = async () => {
+    setShowMatches(false);
+    setPlantMatches([]);
+    setImageUrl(null);
+    setError(null);
+    await initializeCamera();
+  };
 
   // Get location when component mounts and update periodically
   useEffect(() => {
@@ -90,53 +114,71 @@ export const CameraCapture: React.FC = () => {
 
       if (data.status === 'error' || data.status === 'unidentified') {
         setError(data.message || "Une erreur s'est produite");
-        setPlantInfo(undefined);
+        setPlantMatches([]);
         return;
       }
 
-      if (data.status === 'identified' && data.imgUrl) {
-        // Update the imgUrl to include the API_URL if it's a relative path
-        if (data.imgUrl.startsWith('/')) {
-          data.imgUrl = `${API_URL}${data.imgUrl}`;
-        }
-
-        setPlantInfo({
-          name: data.name || '',
-          probability: data.probability || 0,
-          isInvasiv: data.isInvasiv || false,
-          imgUrl: data.imgUrl,
-          latitude: coords.latitude,
-          longitude: coords.longitude
-        });
-        setError(null);
+      if (data.status === 'identified' && data.results && data.results.length > 0) {
+        setPlantMatches(data.results);
+        setShowMatches(true);
       }
     } catch (error) {
       console.error("Error processing image:", error);
       setError("Une erreur s'est produite lors du traitement de l'image");
-      setPlantInfo(undefined);
+      setPlantMatches([]);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleValidateMatch = async (match: PlantMatch) => {
+    if (!coords.latitude || !coords.longitude || !imageUrl) {
+      setError("Position GPS ou image non disponible.");
+      return;
+    }
+
+    try {
+      setIsProcessing(true);
+      const response = await fetch(`${API_URL}/validate-match`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          scientificName: match.species.scientificName,
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          imageUrl: imageUrl // Use the captured image URL instead of API image
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.status === 'success') {
+        setPlantInfo({
+          name: data.name,
+          probability: 1,
+          isInvasiv: data.isInvasiv,
+          imgUrl: imageUrl, // Use the captured image URL
+          latitude: coords.latitude,
+          longitude: coords.longitude
+        });
+        setShowMatches(false);
+        // Reinitialize camera after validation
+        await initializeCamera();
+      } else {
+        setError(data.message || "Une erreur s'est produite lors de la validation");
+      }
+    } catch (error) {
+      console.error("Error validating match:", error);
+      setError("Une erreur s'est produite lors de la validation");
     } finally {
       setIsProcessing(false);
     }
   };
 
   useEffect(() => {
-    const getCameraStream = async () => {
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      const constraint = isMobile
-        ? { video: { facingMode: { exact: "environment" } } }
-        : { video: true };
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia(constraint);
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      } catch (error) {
-        console.error("Error accessing camera:", error);
-        setError("Impossible d'accéder à la caméra");
-      }
-    };
-
-    getCameraStream();
+    initializeCamera();
 
     return () => {
       if (videoRef.current && videoRef.current.srcObject) {
@@ -180,60 +222,70 @@ export const CameraCapture: React.FC = () => {
 
   return (
     <div className={styles.cameraContainer}>
-      <h1 className={styles.title}>Capture Plant Photo</h1>
+      {!showMatches ? (
+        <>
+          <h1 className={styles.title}>Capture Plant Photo</h1>
 
-      <div className={styles.videoContainer}>
-        <video
-          ref={videoRef}
-          className={styles.video}
-          autoPlay
-          playsInline
-        ></video>
-      </div>
+          <div className={styles.videoContainer}>
+            <video
+              ref={videoRef}
+              className={styles.video}
+              autoPlay
+              playsInline
+            ></video>
+          </div>
 
-      <button
-        className={styles.captureButton}
-        onClick={captureImage}
-        disabled={isProcessing || isGettingLocation || !coords.latitude || !coords.longitude}
-        aria-label="Take photo"
-      />
-
-      {isGettingLocation && (
-        <div className={styles.processing}>
-          Obtention de la position GPS...
-        </div>
-      )}
-
-      {isProcessing && (
-        <div className={styles.processing}>
-          Analyse de l'image en cours...
-        </div>
-      )}
-
-      {error && (
-        <div className={styles.error}>
-          {error}
-        </div>
-      )}
-
-      {imageUrl && !error && (
-        <div className={styles.capturedImageContainer}>
-          <h2 className={styles.capturedTitle}>Photo capturée</h2>
-          <img
-            ref={imgRef}
-            src={imageUrl}
-            alt="Plante capturée"
-            className={styles.capturedImage}
+          <button
+            className={styles.captureButton}
+            onClick={captureImage}
+            disabled={isProcessing || isGettingLocation || !coords.latitude || !coords.longitude}
+            aria-label="Take photo"
           />
-        </div>
-      )}
 
-      {plantInfo && (
-        <PlantInfoCard
-          isInvasiv={plantInfo.isInvasiv}
-          name={plantInfo.name}
-          probability={plantInfo.probability}
-          img={plantInfo.imgUrl}
+          {isGettingLocation && (
+            <div className={styles.processing}>
+              Obtention de la position GPS...
+            </div>
+          )}
+
+          {isProcessing && (
+            <div className={styles.processing}>
+              Analyse de l'image en cours...
+            </div>
+          )}
+
+          {error && (
+            <div className={styles.error}>
+              {error}
+            </div>
+          )}
+
+          {imageUrl && !error && (
+            <div className={styles.capturedImageContainer}>
+              <h2 className={styles.capturedTitle}>Photo capturée</h2>
+              <img
+                ref={imgRef}
+                src={imageUrl}
+                alt="Plante capturée"
+                className={styles.capturedImage}
+              />
+            </div>
+          )}
+
+          {plantInfo && (
+            <PlantInfoCard
+              isInvasiv={plantInfo.isInvasiv}
+              name={plantInfo.name}
+              probability={plantInfo.probability}
+              img={plantInfo.imgUrl}
+            />
+          )}
+        </>
+      ) : (
+        <PlantMatchesView
+          matches={plantMatches}
+          onValidateMatch={handleValidateMatch}
+          onBack={handleBack}
         />
       )}
 
