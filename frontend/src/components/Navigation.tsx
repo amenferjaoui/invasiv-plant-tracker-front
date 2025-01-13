@@ -27,6 +27,16 @@ export const Navigation: React.FC = () => {
         </svg>
         <span>Map</span>
       </Link>
+      <Link 
+        to="/upload_image" 
+        className={`${styles.navLink} ${location.pathname === '/upload_image' ? styles.active : ''}`}
+      >
+        <svg className={styles.navIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 12a9 9 0 1 1-4.2-7.5" />
+          <polyline points="21 3 21 8 16 8" />
+        </svg>
+        <span>Upload an Image</span>
+      </Link>
     </nav>
   );
 };

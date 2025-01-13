@@ -8,6 +8,7 @@ import {
 } from "react-router-dom";
 import { CameraCapture } from "./components/CameraCpture";
 import { Navigation } from "./components/Navigation";
+import { UploadImage } from "./components/UploadImage";
 
 const Layout = () => {
   return (
@@ -33,6 +34,10 @@ const router = createBrowserRouter([
       {
         path: "/cartographie",
         element: <Map />,
+      },
+      {
+        path: "/upload_image",
+        element: <UploadImage />,
       }
     ]
   }
