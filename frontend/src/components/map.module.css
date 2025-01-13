@@ -34,6 +34,13 @@
   font-family: var(--font-family);
   -webkit-tap-highlight-color: transparent;
 }
+:global(.leaflet-popup-content) {
+  margin: 0;
+  min-width: 250px;
+  max-width: 300px;
+  max-height: 400px; /* Add max height for scrolling */
+  overflow-y: auto; /* Enable vertical scrolling */
+}
 
 /* Navigation styles */
 .navigation {
@@ -171,6 +178,7 @@
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   transition: transform 0.2s ease;
   margin: 16px auto;
+  margin-bottom: 100px; /* Add space for capture button */
 }
 
 .plantCard:hover {
@@ -270,4 +278,28 @@
     line-height: 48px !important;
     font-size: 24px !important;
   }
+}
+/* New styles for multiple plants in popup */
+:global(.leaflet-popup-scrolled) {
+  border: none;
+  padding-right: 0;
+}
+
+/* Custom scrollbar for popup content */
+:global(.leaflet-popup-content::-webkit-scrollbar) {
+  width: 6px;
+}
+
+:global(.leaflet-popup-content::-webkit-scrollbar-track) {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 3px;
+}
+
+:global(.leaflet-popup-content::-webkit-scrollbar-thumb) {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+:global(.leaflet-popup-content::-webkit-scrollbar-thumb:hover) {
+  background: rgba(0, 0, 0, 0.3);
 }
