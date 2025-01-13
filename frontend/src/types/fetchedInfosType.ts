@@ -7,8 +7,7 @@ export type PlantIdResponse = {
   longitude: number;
 };
 
-
-export type  ProcessedImage = {
+export type ProcessedImage = {
   name: string;
   probability: number;
   isInvasiv: boolean;
@@ -17,3 +16,36 @@ export type  ProcessedImage = {
   longitude: number;
 };
 
+// New types for the matches view
+export type PlantMatch = {
+  score: number;
+  species: {
+    scientificName: string;
+    family: {
+      scientificName: string;
+    };
+  };
+  images: Array<{
+    url: {
+      m: string;
+    };
+  }>;
+};
+
+export type PlantMatchesResponse = {
+  status: 'identified' | 'unidentified' | 'error';
+  message?: string;
+  results?: PlantMatch[];
+  latitude?: number;
+  longitude?: number;
+};
+
+export type ValidatedMatchResponse = {
+  status: 'success' | 'error';
+  message?: string;
+  name?: string;
+  isInvasiv?: boolean;
+  latitude?: number;
+  longitude?: number;
+  imgUrl?: string;
+};
