@@ -228,6 +228,68 @@
   transition: width 0.3s ease;
 }
 
+/* Upload styles */
+.uploadContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  background: var(--background-light);
+  padding: 16px;
+  padding-bottom: 80px;
+  position: relative;
+}
+
+.uploadSection {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.uploadButton {
+  display: inline-block;
+  padding: 12px 24px;
+  background: var(--primary-color);
+  color: white;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-family: var(--font-family);
+  font-size: 1rem;
+  transition: background-color 0.2s ease;
+  text-align: center;
+}
+
+.uploadButton:hover {
+  background: var(--primary-dark);
+}
+
+.uploadedImageContainer {
+  width: 100%;
+  max-width: 400px;
+  margin: 20px auto;
+  padding: 16px;
+  background: var(--background-white);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.uploadedImage {
+  width: 100%;
+  border-radius: var(--radius-md);
+  display: block;
+}
+
+.uploadedTitle {
+  font-family: var(--font-family);
+  font-size: 1.2rem;
+  color: var(--text-primary);
+  margin: 0 0 12px 0;
+}
+
 /* Media queries for larger screens */
 @media (min-width: 768px) {
   .title {

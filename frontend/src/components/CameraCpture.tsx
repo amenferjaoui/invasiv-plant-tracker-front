@@ -3,7 +3,6 @@ import { PlantInfoCard } from "./PlantInfo";
 import { PlantMatchesView } from "./PlantMatchesView";
 import { ProcessedImage, PlantMatch } from "../types/fetchedInfosType";
 import styles from "./map.module.css";
-import EXIF from "exif-js";
 
 const API_URL = /*import.meta.env.VITE_API_URL || */ "http://localhost:3000";
 
@@ -266,60 +265,6 @@ export const CameraCapture: React.FC = () => {
             aria-label="Take photo"
           />
 
-          <input
-            type="file"
-            accept="image/*"
-            onChange={async (event) => {
-              if (!event.target.files) {
-                return;
-              }
-
-              const blobFile = event.target.files[0];
-
-              const binaryFileReader = new FileReader();
-
-              binaryFileReader.onload = () => {
-                let exifData;
-                try {
-                  exifData = EXIF.readFromBinaryFile(
-                    binaryFileReader.result as ArrayBuffer
-                  );
-                } catch (error:any) {
-                  console.log (error.message)
-                }
-
-                if (exifData && exifData.GPSLatitude && exifData.GPSLongitude) {
-                  const latitude = convertToDecimal(
-                    exifData.GPSLatitude,
-                    exifData.GPSLatitudeRef
-                  );
-                  const longitude = convertToDecimal(
-                    exifData.GPSLongitude,
-                    exifData.GPSLongitudeRef
-                  );
-                  console.log(`Latitude: ${latitude}, Longitude: ${longitude}`);
-                  setCoords({
-                    latitude: latitude,
-                    longitude: longitude,
-                  });
-                } else {
-                  console.log("No GPS data found.");
-                }
-              };
-
-              binaryFileReader.readAsArrayBuffer(blobFile);
-
-              plantInfoFetch(blobFile);
-              const reader = new FileReader();
-
-              reader.onload = () => {
-                const imgUrl = reader.result as string;
-                setImageUrl(imgUrl);
-              };
-
-              reader.readAsDataURL(blobFile);
-            }}
-          />
 
           {isGettingLocation && (
             <div className={styles.processing}>
@@ -374,10 +319,3 @@ export const CameraCapture: React.FC = () => {
   );
 };
 
-function convertToDecimal(coordinate: any, hemisphere: any) {
-  const degrees = coordinate[0];
-  const minutes = coordinate[1];
-  const seconds = coordinate[2];
-  let decimal = degrees + minutes / 60 + seconds / 3600;
-  return hemisphere === "S" || hemisphere === "W" ? -decimal : decimal;
-}
