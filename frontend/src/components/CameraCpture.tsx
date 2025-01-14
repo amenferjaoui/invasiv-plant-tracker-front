@@ -3,11 +3,12 @@ import { PlantInfoCard } from "./PlantInfo";
 import { PlantMatchesView } from "./PlantMatchesView";
 import { ProcessedImage, PlantMatch } from "../types/fetchedInfosType";
 import styles from "./map.module.css";
+import EXIF from "exif-js";
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+const API_URL = /*import.meta.env.VITE_API_URL || */ "http://localhost:3000";
 
 interface ApiResponse {
-  status: 'identified' | 'unidentified' | 'error';
+  status: "identified" | "unidentified" | "error";
   message?: string;
   results?: PlantMatch[];
   latitude?: number;
@@ -23,9 +24,13 @@ export const CameraCapture: React.FC = () => {
   const [plantInfo, setPlantInfo] = useState<ProcessedImage>();
   const [plantMatches, setPlantMatches] = useState<PlantMatch[]>([]);
   const [showMatches, setShowMatches] = useState(false);
-  const [coords, setCoords] = useState<{ longitude: number | null; latitude: number | null }>({
+
+  const [coords, setCoords] = useState<{
+    longitude: number | null;
+    latitude: number | null;
+  }>({
     longitude: null,
-    latitude: null
+    latitude: null,
   });
   const [error, setError] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -64,18 +69,22 @@ export const CameraCapture: React.FC = () => {
           (position) => {
             setCoords({
               longitude: position.coords.longitude,
-              latitude: position.coords.latitude
+              latitude: position.coords.latitude,
             });
             setIsGettingLocation(false);
           },
           (error) => {
             console.error("Error getting location:", error);
-            setError("Impossible d'obtenir votre position. Veuillez activer la géolocalisation.");
+            setError(
+              "Impossible d'obtenir votre position. Veuillez activer la géolocalisation."
+            );
             setIsGettingLocation(false);
           }
         );
       } else {
-        setError("La géolocalisation n'est pas supportée par votre navigateur.");
+        setError(
+          "La géolocalisation n'est pas supportée par votre navigateur."
+        );
         setIsGettingLocation(false);
       }
     };
@@ -99,9 +108,9 @@ export const CameraCapture: React.FC = () => {
 
       console.log("Preparing form data with coordinates:", coords);
       const formData = new FormData();
-      formData.append('image', imageBlob, 'plant.jpg');
-      formData.append('latitude', coords.latitude.toString());
-      formData.append('longitude', coords.longitude.toString());
+      formData.append("image", imageBlob, "plant.jpg");
+      formData.append("latitude", coords.latitude.toString());
+      formData.append("longitude", coords.longitude.toString());
 
       console.log("Sending request to:", `${API_URL}/process-image`);
       const response = await fetch(`${API_URL}/process-image`, {
@@ -112,13 +121,17 @@ export const CameraCapture: React.FC = () => {
       const data: ApiResponse = await response.json();
       console.log("Received response:", data);
 
-      if (data.status === 'error' || data.status === 'unidentified') {
+      if (data.status === "error" || data.status === "unidentified") {
         setError(data.message || "Une erreur s'est produite");
         setPlantMatches([]);
         return;
       }
 
-      if (data.status === 'identified' && data.results && data.results.length > 0) {
+      if (
+        data.status === "identified" &&
+        data.results &&
+        data.results.length > 0
+      ) {
         setPlantMatches(data.results);
         setShowMatches(true);
       }
@@ -140,34 +153,36 @@ export const CameraCapture: React.FC = () => {
     try {
       setIsProcessing(true);
       const response = await fetch(`${API_URL}/validate-match`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           scientificName: match.species.scientificName,
           latitude: coords.latitude,
           longitude: coords.longitude,
-          imageUrl: imageUrl // Use the captured image URL instead of API image
+          imageUrl: imageUrl, // Use the captured image URL instead of API image
         }),
       });
 
       const data = await response.json();
 
-      if (data.status === 'success') {
+      if (data.status === "success") {
         setPlantInfo({
           name: data.name,
           probability: 1,
           isInvasiv: data.isInvasiv,
           imgUrl: imageUrl, // Use the captured image URL
           latitude: coords.latitude,
-          longitude: coords.longitude
+          longitude: coords.longitude,
         });
         setShowMatches(false);
         // Reinitialize camera after validation
         await initializeCamera();
       } else {
-        setError(data.message || "Une erreur s'est produite lors de la validation");
+        setError(
+          data.message || "Une erreur s'est produite lors de la validation"
+        );
       }
     } catch (error) {
       console.error("Error validating match:", error);
@@ -205,14 +220,18 @@ export const CameraCapture: React.FC = () => {
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
         setImageUrl(dataUrl);
-        
-        canvas.toBlob((blob) => {
-          if (blob) {
-            plantInfoFetch(blob);
-          } else {
-            throw new Error("Impossible de convertir l'image");
-          }
-        }, "image/jpeg", 0.8);
+
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              plantInfoFetch(blob);
+            } else {
+              throw new Error("Impossible de convertir l'image");
+            }
+          },
+          "image/jpeg",
+          0.8
+        );
       } catch (error) {
         console.error("Error capturing image:", error);
         setError("Impossible de capturer l'image");
@@ -238,8 +257,68 @@ export const CameraCapture: React.FC = () => {
           <button
             className={styles.captureButton}
             onClick={captureImage}
-            disabled={isProcessing || isGettingLocation || !coords.latitude || !coords.longitude}
+            disabled={
+              isProcessing ||
+              isGettingLocation ||
+              !coords.latitude ||
+              !coords.longitude
+            }
             aria-label="Take photo"
+          />
+
+          <input
+            type="file"
+            accept="image/*"
+            onChange={async (event) => {
+              if (!event.target.files) {
+                return;
+              }
+
+              const blobFile = event.target.files[0];
+
+              const binaryFileReader = new FileReader();
+
+              binaryFileReader.onload = () => {
+                let exifData;
+                try {
+                  exifData = EXIF.readFromBinaryFile(
+                    binaryFileReader.result as ArrayBuffer
+                  );
+                } catch (error:any) {
+                  console.log (error.message)
+                }
+
+                if (exifData && exifData.GPSLatitude && exifData.GPSLongitude) {
+                  const latitude = convertToDecimal(
+                    exifData.GPSLatitude,
+                    exifData.GPSLatitudeRef
+                  );
+                  const longitude = convertToDecimal(
+                    exifData.GPSLongitude,
+                    exifData.GPSLongitudeRef
+                  );
+                  console.log(`Latitude: ${latitude}, Longitude: ${longitude}`);
+                  setCoords({
+                    latitude: latitude,
+                    longitude: longitude,
+                  });
+                } else {
+                  console.log("No GPS data found.");
+                }
+              };
+
+              binaryFileReader.readAsArrayBuffer(blobFile);
+
+              plantInfoFetch(blobFile);
+              const reader = new FileReader();
+
+              reader.onload = () => {
+                const imgUrl = reader.result as string;
+                setImageUrl(imgUrl);
+              };
+
+              reader.readAsDataURL(blobFile);
+            }}
           />
 
           {isGettingLocation && (
@@ -254,11 +333,7 @@ export const CameraCapture: React.FC = () => {
             </div>
           )}
 
-          {error && (
-            <div className={styles.error}>
-              {error}
-            </div>
-          )}
+          {error && <div className={styles.error}>{error}</div>}
 
           {imageUrl && !error && (
             <div className={styles.capturedImageContainer}>
@@ -298,3 +373,11 @@ export const CameraCapture: React.FC = () => {
     </div>
   );
 };
+
+function convertToDecimal(coordinate: any, hemisphere: any) {
+  const degrees = coordinate[0];
+  const minutes = coordinate[1];
+  const seconds = coordinate[2];
+  let decimal = degrees + minutes / 60 + seconds / 3600;
+  return hemisphere === "S" || hemisphere === "W" ? -decimal : decimal;
+}
