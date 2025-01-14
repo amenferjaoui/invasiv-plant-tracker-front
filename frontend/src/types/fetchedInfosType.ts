@@ -5,6 +5,7 @@ export type PlantIdResponse = {
   img_url: string;
   latitude: number;
   longitude: number;
+  family: string;
 };
 
 export type ProcessedImage = {
