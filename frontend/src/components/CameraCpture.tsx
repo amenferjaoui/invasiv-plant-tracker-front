@@ -4,7 +4,7 @@ import { PlantMatchesView } from "./PlantMatchesView";
 import { ProcessedImage, PlantMatch } from "../types/fetchedInfosType";
 import styles from "./map.module.css";
 
-const API_URL = /*import.meta.env.VITE_API_URL || */ "http://localhost:3000";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 interface ApiResponse {
   status: "identified" | "unidentified" | "error";
@@ -167,14 +167,15 @@ export const CameraCapture: React.FC = () => {
       const data = await response.json();
 
       if (data.status === "success") {
-        setPlantInfo({
-          name: data.name,
-          probability: 1,
-          isInvasiv: data.isInvasiv,
-          imgUrl: imageUrl, // Use the captured image URL
-          latitude: coords.latitude,
-          longitude: coords.longitude,
-        });
+          setPlantInfo({
+            name: data.name,
+            probability: 1,
+            isInvasiv: data.isInvasiv,
+            imgUrl: imageUrl,
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+            family: data.family
+          });
         setShowMatches(false);
         // Reinitialize camera after validation
         await initializeCamera();
@@ -298,6 +299,7 @@ export const CameraCapture: React.FC = () => {
               name={plantInfo.name}
               probability={plantInfo.probability}
               img={plantInfo.imgUrl}
+              familyName={plantInfo.family}
             />
           )}
         </>
@@ -318,4 +320,3 @@ export const CameraCapture: React.FC = () => {
     </div>
   );
 };
-

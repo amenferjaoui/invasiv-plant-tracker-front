@@ -25,6 +25,7 @@ const generateColor = (str: string | undefined): string => {
   return `hsl(${hue}, 70%, 50%)`;
 };
 
+
 // Function to create a colored marker icon
 const createColoredIcon = (color: string): Icon => {
   return new Icon({
@@ -92,9 +93,7 @@ export const Map = () => {
 
   // Debug logs
   useEffect(() => {
-    console.log('Current fetchedInfos:', fetchedInfos);
-    console.log('Grouped plants:', groupedPlants);
-    console.log('Family colors:', familyColors);
+
   }, [fetchedInfos, groupedPlants, familyColors]);
 
   return (

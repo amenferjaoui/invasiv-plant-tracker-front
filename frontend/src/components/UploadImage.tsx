@@ -5,7 +5,7 @@ import { ProcessedImage, PlantMatch } from "../types/fetchedInfosType";
 import styles from "./map.module.css";
 import exifr from "exifr";
 
-const API_URL = /*import.meta.env.VITE_API_URL || */ "http://localhost:3000";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 interface ApiResponse {
   status: "identified" | "unidentified" | "error";
@@ -93,7 +93,7 @@ export const UploadImage: React.FC = () => {
           scientificName: match.species.scientificName,
           latitude: coords.latitude,
           longitude: coords.longitude,
-          imageUrl: imageUrl,
+          imageUrl: match.images[0]?.url.m,
         }),
       });
 
@@ -107,6 +107,7 @@ export const UploadImage: React.FC = () => {
           imgUrl: imageUrl,
           latitude: coords.latitude,
           longitude: coords.longitude,
+          family: data.family
         });
         setShowMatches(false);
       } else {
@@ -209,6 +210,7 @@ export const UploadImage: React.FC = () => {
                 name={plantInfo.name}
                 probability={plantInfo.probability}
                 img={plantInfo.imgUrl}
+                familyName={plantInfo.family}
               />
             )}
           </div>
