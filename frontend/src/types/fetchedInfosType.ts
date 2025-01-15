@@ -15,6 +15,7 @@ export type ProcessedImage = {
   imgUrl: string;
   latitude: number;
   longitude: number;
+  family?: string;
 };
 
 // New types for the matches view
@@ -49,4 +50,5 @@ export type ValidatedMatchResponse = {
   latitude?: number;
   longitude?: number;
   imgUrl?: string;
+  family?: string;
 };

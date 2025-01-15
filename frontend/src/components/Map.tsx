@@ -13,9 +13,9 @@ interface GroupedPlants {
 }
 
 // Function to generate a unique color for a family
-const generateColor = (str: string): string => {
-  if (str === 'Famille inconnue') {
-    return '#808080'; // Gray color for unknown family
+const generateColor = (str: string | undefined): string => {
+  if (!str || str === "Famille inconnue") {
+    return "#808080"; // Gray color for unknown or missing family
   }
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
@@ -24,6 +24,7 @@ const generateColor = (str: string): string => {
   const hue = hash % 360;
   return `hsl(${hue}, 70%, 50%)`;
 };
+
 
 // Function to create a colored marker icon
 const createColoredIcon = (color: string): Icon => {
@@ -92,9 +93,7 @@ export const Map = () => {
 
   // Debug logs
   useEffect(() => {
-    console.log('Current fetchedInfos:', fetchedInfos);
-    console.log('Grouped plants:', groupedPlants);
-    console.log('Family colors:', familyColors);
+
   }, [fetchedInfos, groupedPlants, familyColors]);
 
   return (
