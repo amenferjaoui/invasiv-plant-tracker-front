@@ -13,9 +13,9 @@ interface GroupedPlants {
 }
 
 // Function to generate a unique color for a family
-const generateColor = (str: string): string => {
-  if (str === 'Famille inconnue') {
-    return '#808080'; // Gray color for unknown family
+const generateColor = (str: string | undefined): string => {
+  if (!str || str === "Famille inconnue") {
+    return "#808080"; // Gray color for unknown or missing family
   }
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
