@@ -100,7 +100,7 @@ export const Map = () => {
     <div className={styles.mapWrapper}>
       {error && <div className={styles.error}>{error}</div>}
       {isLoading ? (
-        <div className={styles.loading}>Loading Map...</div>
+        <div className={styles.loading}>Chargement de la carte...</div>
       ) : (
         <MapContainer
           center={defaultCenter}

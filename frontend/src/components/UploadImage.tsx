@@ -171,11 +171,11 @@ export const UploadImage: React.FC = () => {
     <div className={styles.uploadContainer}>
       {!showMatches ? (
         <>
-          <h1 className={styles.title}>Upload Plant Photo</h1>
+          <h1 className={styles.title}>Charger une image</h1>
 
           <div className={styles.uploadSection}>
             <label htmlFor="imageUpload" className={styles.uploadButton}>
-              Choose Image
+              Parcourir...
               <input
                 id="imageUpload"
                 type="file"

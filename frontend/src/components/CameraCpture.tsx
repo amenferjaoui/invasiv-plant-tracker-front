@@ -243,7 +243,7 @@ export const CameraCapture: React.FC = () => {
     <div className={styles.cameraContainer}>
       {!showMatches ? (
         <>
-          <h1 className={styles.title}>Capture Plant Photo</h1>
+          <h1 className={styles.title}>Capturer la plante</h1>
 
           <div className={styles.videoContainer}>
             <video

@@ -63,7 +63,8 @@ export const PlantMatchesView: React.FC<PlantMatchesViewProps> = ({
               className={styles.validateButton}
               onClick={() => onValidateMatch(match)}
             >
-              Validate This Match
+              Valider ce match
+
             </button>
           </div>
         ))}
