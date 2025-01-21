@@ -10,7 +10,7 @@ export const Legend = ({ familyColors }: LegendProps) => {
 
   return (
     <div className={styles.legend}>
-      <h4>Familles de plantes</h4>
+      <h4>Plant Families</h4>
       <div className={styles.legendItems}>
         {Object.entries(familyColors).map(([family, color]) => (
           <div key={family} className={styles.legendItem}>
