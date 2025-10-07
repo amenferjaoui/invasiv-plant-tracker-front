@@ -26,7 +26,7 @@ Frontend application for **Invasiv'Tracker** - an AI-powered system for detectin
 <div align="center">
   <img src="screens/capture_view.png" alt="Camera" width="250"/>
   <img src="screens/upload_view.png" alt="Upload" width="250"/>
-  <img src="screens/mapping_view.png" alt="Map" width="500"/>
+  <img src="screens/mapping_view.png" alt="Map" width="250"/>
 </div>
 
 ---
